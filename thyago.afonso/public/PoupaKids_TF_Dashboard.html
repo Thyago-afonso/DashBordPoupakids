@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>PoupaKids_TF</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.12.0/dist/tf.min.js"></script>
+</head>
+<body>
+  <header><h1>PoupaKids — Demo TF.js</h1></header>
+  <main class="container"><section class="panel"><button id="btnGenerate">Gerar dados</button> <button id="btnTrain">Treinar</button> <button id="btnPredict">Prever exemplo</button><pre id="log"></pre></section></main>
+<script>
+let data=[];
+function randRange(a,b){return Math.random()*(b-a)+a}
+function generateSynthetic(n=200){const arr=[];for(let i=0;i<n;i++){const quality=Math.round(Math.min(100,Math.max(10,randRange(30,95)+randRange(-12,12))));const baseCost=2000-quality*12+randRange(-300,600);const cost=Math.round(Math.max(200,baseCost));const distance=+(randRange(0.2,10).toFixed(2));const students=Math.round(randRange(30,900));let category='Média'; if(quality>=75&&cost<=1400) category='Alta'; else if(quality<50||cost>1800) category='Baixa';arr.push({cost,quality,distance,students,category});}return arr;}
+function log(s){document.getElementById('log').innerText += s + "\n";}
+document.getElementById('btnGenerate').addEventListener('click', ()=>{ data = generateSynthetic(300); log('Dados gerados: '+data.length); });
+let model=null;
+function buildModel(){ const m=tf.sequential(); m.add(tf.layers.dense({units:32,activation:'relu',inputShape:[4]})); m.add(tf.layers.dense({units:16,activation:'relu'})); m.add(tf.layers.dense({units:3,activation:'softmax'})); m.compile({optimizer:tf.train.adam(0.01),loss:'categoricalCrossentropy',metrics:['accuracy']}); return m; }
+function prepareDataset(arr){ const xs = arr.map(d=>[d.cost/3000,d.quality/100,d.distance/20,d.students/2000]); const labelMap={'Alta':0,'Média':1,'Baixa':2}; const ys = arr.map(d=>{ const lbl=labelMap[d.category]; return [lbl===0?1:0,lbl===1?1:0,lbl===2?1:0]; }); return {xs:tf.tensor2d(xs), ys:tf.tensor2d(ys)}; }
+document.getElementById('btnTrain').addEventListener('click', async ()=>{ if(!data || data.length===0){log('Gere dados primeiro'); return;} const ds=prepareDataset(data); model=buildModel(); log('Treinando...'); await model.fit(ds.xs, ds.ys, {epochs:20, batchSize:32, validationSplit:0.12}); log('Treinado'); ds.xs.dispose(); ds.ys.dispose(); });
+document.getElementById('btnPredict').addEventListener('click', async ()=>{ if(!model){log('Treine o modelo primeiro'); return;} const sample = {cost:1200,quality:70,distance:2,students:350}; const t = tf.tensor2d([[sample.cost/3000,sample.quality/100,sample.distance/20,sample.students/2000]]); const out = model.predict(t); const probs = out.dataSync(); log('Previsão: '+ JSON.stringify(probs)); t.dispose(); out.dispose(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>PoupaKids - Dashboard</title>
+
+  <!-- CSS local -->
+  <link rel="stylesheet" href="./style.css"/>
+
+  <!-- Chart.js (carrega antes do seu script) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+  <!-- Seu JS -->
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>PoupaKids - Dashboard Educacional</h1>
+  </header>
+
+  <main>
+    <!-- KPIs -->
+    <section class="kpis">
+      <div class="card"><h2 id="clientes">1.250</h2><p>Clientes Ativos</p></div>
+      <div class="card"><h2 id="jogos">8.940</h2><p>Jogos Concluídos</p></div>
+      <div class="card"><h2 id="aulas">5.120</h2><p>Aulas Concluídas</p></div>
+      <div class="card"><h2 id="poupado">R$ 85.000</h2><p>Total Poupado</p></div>
+      <div class="card"><h2 id="mesada">R$ 75</h2><p>Média de Mesada</p></div>
+      <div class="card"><h2 id="favorito">Jogos</h2><p>Método mais usado</p></div>
+    </section>
+
+    <!-- Gráficos -->
+    <section class="graficos-container">
+      <div class="chart"><canvas id="pizzaChart"></canvas></div>
+      <div class="chart"><canvas id="barChart"></canvas></div>
+      <div class="chart"><canvas id="lineChart"></canvas></div>
+      <div class="chart"><canvas id="poupadoChart"></canvas></div>
+      <div class="chart"><canvas id="gastosChart"></canvas></div>
+    </section>
+
+    <!-- Tabela -->
+    <section>
+      <h2>Lista de Clientes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Idade</th>
+            <th>Pontos</th>
+            <th>Método Favorito</th>
+            <th>Poupança (R$)</th>
+            <th>Última Atividade</th>
+            <th>Método Sugerido</th>
+            <th>Risco de Desengajamento</th>
+          </tr>
+        </thead>
+        <tbody id="tabelaClientes"></tbody>
+      </table>
+    </section>
+
+    <!-- Previsão com IA -->
+<section class="ia">
+  <h2>Previsão de Engajamento</h2>
+  <form id="formPrevisao">
+    <label>Nome
+      <input type="text" id="nome" placeholder="Ex.: João" required />
+    </label>
+
+    <label>Idade
+      <input type="number" id="idade" min="5" max="18" required />
+    </label>
+
+    <label>Pontos
+      <input type="number" id="pontos" min="0" required />
+    </label>
+
+    <label>Atividades no mês
+      <input type="number" id="atividades" min="0" required />
+    </label>
+
+    <label>Método Favorito
+      <select id="metodoFavorito" required>
+        <option value="Jogos">Jogos</option>
+        <option value="Aulas">Aulas</option>
+        <option value="Desafios">Desafios</option>
+      </select>
+    </label>
+
+    <button type="submit">Prever</button>
+  </form>
+  <p id="resultadoIA"></p>
+</section>
+
+  </main>
+
+  <footer><p>© 2025 PoupaKids</p></footer>
+</body>
+</html>
