@@ -90,11 +90,12 @@ document.addEventListener("DOMContentLoaded", () => {
     resultadoIAEl.textContent = "Prevendo...";
 
     try {
-      const r = await fetch(`${API_BASE}/api/predict`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+    const r = await fetch("/api/predict", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+    });
+
 
       if (!r.ok) throw new Error(await r.text());
       const data = await r.json();
