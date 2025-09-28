@@ -1,13 +1,14 @@
 // public/script.js
 document.addEventListener("DOMContentLoaded", () => {
-  /**
-   * Detecta ambiente:
-   * - se rodando no Live Server (127.0.0.1 ou localhost:5500), usa http://localhost:3000
-   * - se hospedado (ex.: Vercel), usa mesma origem do site
-   */
-  const isLocal = window.location.hostname.includes("127.0.0.1")
-               || window.location.hostname.includes("localhost");
-  const API_BASE = isLocal ? "http://localhost:3000" : "";
+  // === Detecta ambiente ===
+  // Live Server normalmente roda em 127.0.0.1:5500 ou localhost:5500
+  const runningOnLocalhost =
+    location.hostname === "localhost" ||
+    location.hostname === "127.0.0.1" ||
+    location.port === "5500";
+
+  // Se local: chama o backend no 3000; se produção (Vercel): usa caminho relativo
+  const API_BASE = runningOnLocalhost ? "http://localhost:3000" : "";
 
   // --- ELEMENTOS DO FORM ---
   const form          = document.getElementById("formPrevisao");
