@@ -1,9 +1,15 @@
 // public/script.js
 document.addEventListener("DOMContentLoaded", () => {
-  // Front no Live Server (5500) + backend Express no 3000
-  const API_BASE = "http://localhost:3000";
+  /**
+   * Detecta ambiente:
+   * - se rodando no Live Server (127.0.0.1 ou localhost:5500), usa http://localhost:3000
+   * - se hospedado (ex.: Vercel), usa mesma origem do site
+   */
+  const isLocal = window.location.hostname.includes("127.0.0.1")
+               || window.location.hostname.includes("localhost");
+  const API_BASE = isLocal ? "http://localhost:3000" : "";
 
-  // --- ELEMENTOS DO FORM (declare ANTES de usar) ---
+  // --- ELEMENTOS DO FORM ---
   const form          = document.getElementById("formPrevisao");
   const nomeEl        = document.getElementById("nome");
   const idadeEl       = document.getElementById("idade");
@@ -59,7 +65,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   atualizarTabela();
 
-  // upsert por nome (evita duplicar)
   function upsertCliente(novo) {
     const ix = clientes.findIndex(c =>
       c.nome.trim().toLowerCase() === novo.nome.trim().toLowerCase()
@@ -72,10 +77,10 @@ document.addEventListener("DOMContentLoaded", () => {
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const nome        = nomeEl.value.trim();
-    const idade       = +idadeEl.value;
-    const pontos      = +pontosEl.value;
-    const atividades  = +atividadesEl.value;
+    const nome           = nomeEl.value.trim();
+    const idade          = +idadeEl.value;
+    const pontos         = +pontosEl.value;
+    const atividades     = +atividadesEl.value;
     const metodoFavorito = metodoFavEl.value;
 
     if (!nome) {
@@ -83,31 +88,30 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    // proxy simples de poupança
     const poupanca = Math.max(0, Math.round(pontos * 0.5));
     const payload  = { idade, pontos, atividades, poupanca };
 
     resultadoIAEl.textContent = "Prevendo...";
 
     try {
-    const r = await fetch("/api/predict", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-    });
-
+      const r = await fetch(`${API_BASE}/api/predict`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
       if (!r.ok) throw new Error(await r.text());
       const data = await r.json();
       const riscoPrevisto = (data.risco || "Médio").trim();
 
-      resultadoIAEl.textContent = "Risco de desengajamento previsto: " + riscoPrevisto;
+      resultadoIAEl.textContent =
+        "Risco de desengajamento previsto: " + riscoPrevisto;
 
       upsertCliente({
         nome,
         idade,
         pontos,
-        metodo: metodoFavorito, // escolhido pelo usuário
+        metodo: metodoFavorito,
         poupanca,
         ultima: new Date().toLocaleDateString("pt-BR"),
         atividades
@@ -122,7 +126,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // --- Gráficos (Chart.js) ---
+  // --- GRÁFICOS ---
   function criarGraficos() {
     if (typeof Chart === "undefined") {
       console.error("Chart.js não foi carregado.");
