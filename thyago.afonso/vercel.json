@@ -1,11 +1,11 @@
 {
   "version": 2,
   "builds": [
-    { "src": "server.js", "use": "@vercel/node" },
-    { "src": "public/**", "use": "@vercel/static" }
+    { "src": "thyago.afonso/server.js", "use": "@vercel/node" },
+    { "src": "thyago.afonso/public/**", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/(.*)", "dest": "/server.js" },
-    { "src": "/(.*)", "dest": "/public/$1" }
+    { "src": "/api/(.*)", "dest": "thyago.afonso/server.js" },
+    { "src": "/(.*)", "dest": "thyago.afonso/public/$1" }
   ]
 }
